@@ -95,6 +95,8 @@ Associations uses column naming conventions (`*_id`) combined with database inde
 - No unique index on FK → `has_many` (1:N relationship)
 - Join table pattern → `has_and_belongs_to_many`
 
+With `optional_belongs_to` on (`Associations#use_optional_belongs_to!`), every `belongs_to` is optional, including those on NOT NULL columns, so a save doesn't validate (or query for) the parent. `optional_belongs_to?` makes the call per association.
+
 With `has_many_through` on (`Associations#use_has_many_through!`), `HasManyThrough` runs after the other associations are built. It treats a table with a primary key and a unique index on exactly two `belongs_to` columns, referencing different models, as a join model. It then gives each side a `has_many :through` the other, skipping names already taken by an association, method or column.
 
 With `foreign_key_constraints` on (`Associations#use_foreign_key_constraints!`), `ForeignKeyConstraints` reads `connection.foreign_keys` for every model and resolves each constraint to a model. A column with a constraint is related through it: its referenced model and primary key, self-references included. Other columns keep the naming convention. Composite constraints, columns without the id suffix, and constraints referencing a table without a model are skipped. Foreign keys aren't in Rails' schema cache, so this costs one query per table.

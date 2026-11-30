@@ -38,14 +38,18 @@ module DynamicActiveModel
     #   foreign key constraints (see ForeignKeyConstraints)
     # @param has_many_through [Boolean] Also add has_many :through across join models
     #   (see HasManyThrough)
+    # @param optional_belongs_to [Boolean] Make every belongs_to optional, even on NOT NULL
+    #   foreign keys, so saves don't validate the parent exists
     # @return [Database] The configured database instance
     # @raise [ClassNameConflict] If two tables map to the same class name
     def self.explore(base_module, connection_options, skip_tables = [], relationships = {}, table_class_names = {},
-                     parent_class: nil, foreign_key_constraints: false, has_many_through: false)
+                     parent_class: nil, foreign_key_constraints: false, has_many_through: false,
+                     optional_belongs_to: false)
       database = create_models!(base_module, connection_options, skip_tables, table_class_names,
                                 parent_class: parent_class)
       build_relationships!(database, relationships, foreign_key_constraints: foreign_key_constraints,
-                                                    has_many_through: has_many_through)
+                                                    has_many_through: has_many_through,
+                                                    optional_belongs_to: optional_belongs_to)
       database
     end
 
@@ -78,11 +82,14 @@ module DynamicActiveModel
     # @param relationships [Hash] Custom foreign key relationships to add
     # @param foreign_key_constraints [Boolean] Also relate columns through foreign key constraints
     # @param has_many_through [Boolean] Also add has_many :through across join models
+    # @param optional_belongs_to [Boolean] Make every belongs_to optional
     # @return [void]
-    def self.build_relationships!(database, relationships, foreign_key_constraints: false, has_many_through: false)
+    def self.build_relationships!(database, relationships, foreign_key_constraints: false, has_many_through: false,
+                                  optional_belongs_to: false)
       relations = Associations.new(database)
       relations.use_foreign_key_constraints! if foreign_key_constraints
       relations.use_has_many_through! if has_many_through
+      relations.use_optional_belongs_to! if optional_belongs_to
       relationships.each do |table_name, foreign_keys|
         foreign_keys.each do |foreign_key, relationship_name|
           relations.add_foreign_key(table_name, foreign_key, relationship_name)

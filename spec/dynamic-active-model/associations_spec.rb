@@ -252,6 +252,34 @@ describe DynamicActiveModel::Associations do
     end
   end
 
+  describe '#use_optional_belongs_to!' do
+    let(:user_rollup_model) { base_module.const_get('UserRollup') }
+
+    it 'is off by default, so a NOT NULL foreign key stays required' do
+      relations.build!
+      expect(get_association(user_rollup_model, :user).options[:optional]).to be(false)
+    end
+
+    context 'when in use' do
+      before do
+        relations.use_optional_belongs_to!
+        relations.build!
+      end
+
+      it 'makes belongs_to optional on a NOT NULL foreign key' do
+        expect(get_association(user_rollup_model, :user).options[:optional]).to be(true)
+      end
+
+      it 'does not validate that the parent exists' do
+        expect(user_rollup_model.new.tap(&:valid?).errors[:user]).to be_empty
+      end
+
+      it 'leaves a nullable foreign key optional' do
+        expect(get_association(base_module.const_get('Employment'), :user).options[:optional]).to be(true)
+      end
+    end
+  end
+
   describe 'index lookups' do
     def queries_during(&block)
       queries = []
