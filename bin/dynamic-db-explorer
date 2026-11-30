@@ -74,6 +74,10 @@ OptionParser.new do |opts|
     options[:has_many_through] = true
   end
 
+  opts.on('--optional-belongs-to', 'Make every belongs_to optional, even on NOT NULL foreign keys') do
+    options[:optional_belongs_to] = true
+  end
+
   opts.on('-c', '--config FILE', "config file, default #{DEFAULT_CONFIG_FILE}") do |v|
     options[:config_file] = v
   end
@@ -101,6 +105,7 @@ if options[:config_file]
   options[:relationships] = config.delete('relationships') || {}
   options[:foreign_key_constraints] ||= config.delete('foreign_key_constraints') || false
   options[:has_many_through] ||= config.delete('has_many_through') || false
+  options[:optional_belongs_to] ||= config.delete('optional_belongs_to') || false
   if (module_name = config.delete('module'))
     raise ArgumentError, "Invalid module name: #{module_name}" unless module_name.match?(/\A[A-Z][A-Za-z0-9_]*\z/)
 
@@ -116,7 +121,8 @@ DYNAMIC_DATABASE = DynamicActiveModel::Explorer.explore(
   options[:skip_tables],
   options[:relationships],
   foreign_key_constraints: options[:foreign_key_constraints] || false,
-  has_many_through: options[:has_many_through] || false
+  has_many_through: options[:has_many_through] || false,
+  optional_belongs_to: options[:optional_belongs_to] || false
 )
 
 if options[:class_files_dir]

@@ -129,6 +129,8 @@ A `belongs_to` on a `NOT NULL` foreign key is required: saving the record checks
 ```ruby
 DynamicActiveModel::Explorer.explore(DB, database_config, optional_belongs_to: true)
 # Setup DSL: optional_belongs_to true
+# CLI:       dynamic-db-explorer --optional-belongs-to ...  (or `optional_belongs_to: true` in the config file)
+# Rails:     add_database :name, optional_belongs_to: true
 ```
 
 The database's own constraints still apply. Only the Rails-side presence validation is dropped.
