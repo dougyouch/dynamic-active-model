@@ -2,5 +2,5 @@
 
 module DynamicActiveModel
   # Gem version, bumped by release-please
-  VERSION = '1.3.2'
+  VERSION = '1.4.0'
 end

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/dougyouch/dynamic-active-model/compare/v1.3.2...v1.4.0) (2026-11-30)
+
+
+### Features
+
+* **associations:** add optional_belongs_to opt-out for required belongs_to ([082aa96](https://github.com/dougyouch/dynamic-active-model/commit/082aa964c57b8d305358043159b81d817672a2d1))
+* **rails:** plumb optional_belongs_to through the Rails gem and CLI ([1b57168](https://github.com/dougyouch/dynamic-active-model/commit/1b5716882b79ab314b49dcd7be6f7fe80ea9d136))
+
 ## [1.3.2](https://github.com/dougyouch/dynamic-active-model/compare/v1.3.1...v1.3.2) (2026-10-05)
 
 
