@@ -66,6 +66,14 @@ module DynamicActiveModel
       @has_many_through = true
     end
 
+    # Makes every belongs_to optional, including those on NOT NULL foreign keys, so saving
+    # a record doesn't validate that its parent exists (or query for it). For tools that
+    # write rows whose parents may be missing, such as data repair scripts.
+    # @return [void]
+    def use_optional_belongs_to!
+      @optional_belongs_to = true
+    end
+
     # Builds all relationships between models based on foreign keys and constraints
     # This method:
     # 1. Maps foreign keys to their corresponding models
@@ -155,8 +163,17 @@ module DynamicActiveModel
         class_name: belongs_to_model.name,
         foreign_key: foreign_key,
         primary_key: primary_key,
-        optional: nullable_column?(model, foreign_key)
+        optional: optional_belongs_to?(model, foreign_key)
       )
+    end
+
+    # Whether a belongs_to is optional: always with use_optional_belongs_to!, otherwise
+    # only when its foreign key column is nullable.
+    # @param model [Class]
+    # @param column_name [String]
+    # @return [Boolean]
+    def optional_belongs_to?(model, column_name)
+      @optional_belongs_to || nullable_column?(model, column_name)
     end
 
     # A nullable foreign key makes the belongs_to optional; NOT NULL makes it required,

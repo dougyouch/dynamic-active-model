@@ -122,6 +122,17 @@ class Movie < ActiveRecord::Base
 end
 ```
 
+### Optional belongs_to
+
+A `belongs_to` on a `NOT NULL` foreign key is required: saving the record checks that its parent exists, which costs a query and fails on orphaned rows. Tools that repair data often need to write those rows. Turn on `optional_belongs_to` to make every `belongs_to` optional:
+
+```ruby
+DynamicActiveModel::Explorer.explore(DB, database_config, optional_belongs_to: true)
+# Setup DSL: optional_belongs_to true
+```
+
+The database's own constraints still apply. Only the Rails-side presence validation is dropped.
+
 ### has_many :through
 
 Turn on `has_many_through` to add `has_many :through` associations across join models:

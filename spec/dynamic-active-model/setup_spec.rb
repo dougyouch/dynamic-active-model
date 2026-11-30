@@ -102,6 +102,25 @@ describe DynamicActiveModel::Setup do
     end
   end
 
+  describe '#optional_belongs_to' do
+    it 'defaults to false' do
+      expect(db_module.optional_belongs_to).to be(false)
+    end
+
+    context 'when enabled' do
+      before do
+        db_module.connection_options(DB_CONFIG)
+        db_module.optional_belongs_to true
+        db_module.create_models!
+      end
+
+      it 'makes belongs_to optional on NOT NULL foreign keys' do
+        expect(db_module.optional_belongs_to).to be(true)
+        expect(get_association(db_module::UserRollup, :user).options[:optional]).to be(true)
+      end
+    end
+  end
+
   describe '#extensions_path' do
     subject { db_module.extensions_path }
 

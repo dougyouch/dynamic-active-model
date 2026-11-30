@@ -118,6 +118,15 @@ describe DynamicActiveModel::Explorer do
       end
     end
 
+    context 'with optional_belongs_to' do
+      subject { described_class.explore(base_module, connection_options, [], {}, {}, optional_belongs_to: true) }
+
+      it 'makes belongs_to optional on NOT NULL foreign keys' do
+        subject
+        expect(get_association(base_module::UserRollup, :user).options[:optional]).to be(true)
+      end
+    end
+
     context 'with foreign key constraints' do
       subject do
         described_class.explore(base_module, connection_options, ['archivists'], {}, {}, foreign_key_constraints: true)
