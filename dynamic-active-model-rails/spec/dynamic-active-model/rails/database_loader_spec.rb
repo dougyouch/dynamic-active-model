@@ -99,6 +99,34 @@ RSpec.describe DynamicActiveModel::Rails::DatabaseLoader do
       end
     end
 
+    context 'with a NOT NULL foreign key' do
+      let(:definition) do
+        DynamicActiveModel::Rails::DatabaseDefinition.new(:plain, **options)
+                                                     .tap { |db| db.include_tables 'posts', 'post_comments' }
+      end
+      let(:options) { {} }
+
+      before do
+        DummySchema.execute(:primary, 'CREATE TABLE post_comments (id INTEGER PRIMARY KEY, post_id INTEGER NOT NULL)')
+      end
+
+      after { DummySchema.execute(:primary, 'DROP TABLE IF EXISTS post_comments') }
+
+      it 'requires the parent by default' do
+        loader.load!
+        expect(PlainDB::PostComment.reflect_on_association(:post).options[:optional]).to be(false)
+      end
+
+      context 'with optional_belongs_to' do
+        let(:options) { { optional_belongs_to: true } }
+
+        it 'makes the belongs_to optional' do
+          loader.load!
+          expect(PlainDB::PostComment.reflect_on_association(:post).options[:optional]).to be(true)
+        end
+      end
+    end
+
     context 'with a custom extensions_path and suffix' do
       let(:definition) do
         DynamicActiveModel::Rails::DatabaseDefinition.new(:plain, extensions_path: 'ext', extensions_suffix: '.model.rb')

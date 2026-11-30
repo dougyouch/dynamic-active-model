@@ -35,6 +35,9 @@ module DynamicActiveModel
       # @return [Boolean] Whether to also add has_many :through across join models
       attr_reader :has_many_through
 
+      # @return [Boolean] Whether every belongs_to is optional, even on NOT NULL foreign keys
+      attr_reader :optional_belongs_to
+
       # @return [Hash] Custom relationship names by table and foreign key
       attr_reader :relationships
 
@@ -53,16 +56,19 @@ module DynamicActiveModel
       # @param foreign_key_constraints [Boolean] Also relate columns through the database's
       #   foreign key constraints
       # @param has_many_through [Boolean] Also add has_many :through across join models
+      # @param optional_belongs_to [Boolean] Make every belongs_to optional, even on NOT NULL
+      #   foreign keys, so saves don't validate the parent exists
       # @raise [ArgumentError] If both a connection and connects_to are given
       def initialize(name, connection = nil, module_name: nil, parent_class: 'ApplicationRecord',
                      extensions_path: nil, extensions_suffix: '.ext.rb', connects_to: nil,
-                     foreign_key_constraints: false, has_many_through: false)
+                     foreign_key_constraints: false, has_many_through: false, optional_belongs_to: false)
         raise ArgumentError, 'pass either a connection or connects_to:, not both' if connection && connects_to
 
         @connection = connection
         @connects_to = connects_to && normalize_connects_to(connects_to)
         @foreign_key_constraints = foreign_key_constraints
         @has_many_through = has_many_through
+        @optional_belongs_to = optional_belongs_to
         @module_name = module_name || default_module_name(name)
         @parent_class_name = parent_class.to_s
         @extensions_path = extensions_path&.to_s
